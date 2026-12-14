@@ -77,3 +77,9 @@ After changing code, run `npm run safari` again to update the app, then reload t
 | `native/` | Swift app and extension stubs, Info.plists, entitlements |
 | `scripts/build-safari-clt.sh` | Builds and installs the app with only the Command Line Tools |
 | `scripts/make-safari-app.sh` | Alternative build with full Xcode (Apple's converter and `xcodebuild`) |
+
+## License
+
+The Safari 27+ port (everything outside `legacy/`) is licensed under the [GNU Lesser General Public License v3.0 or later](COPYING.LESSER) (LGPL-3.0-or-later). The LGPL builds on the [GNU GPL v3](COPYING), so both texts are included. openpgp.js, which this extension bundles, is also LGPL-3.0-or-later.
+
+The original 2015 code in [legacy/](legacy/) is by Keyvan Fatehi and was published without a license, so the LGPL does not apply to it. It is kept here unchanged for reference.

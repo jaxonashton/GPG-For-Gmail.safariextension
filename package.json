@@ -18,5 +18,5 @@
   "devDependencies": {
     "esbuild": "^0.25.0"
   },
-  "license": "ISC"
+  "license": "LGPL-3.0-or-later"
 }
