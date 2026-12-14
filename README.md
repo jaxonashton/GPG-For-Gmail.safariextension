@@ -1,23 +1,79 @@
-# GPGMail
+# GPGmail for Safari 27+
 
-Safari extension that adds GPG capabilities to Gmail
+Safari extension that decrypts PGP-encrypted messages in Gmail.
 
-## Adding your Key
+> **This is an updated fork for Safari 27 and later.** It is based on [kfatehi/GPG-For-Gmail.safariextension](https://github.com/kfatehi/GPG-For-Gmail.safariextension) by Keyvan Fatehi (2015). That version used Safari's legacy `.safariextension` format, which stopped working in Safari 12. This fork rewrites it as a modern Safari Web Extension and can be built without Xcode. The original files are kept unchanged in [legacy/](legacy/).
 
-Safari extensions are not allowed to access the hard disk, so you must provide your key manually.
+**Tested on:** Safari 27.2, macOS 27.2 (Apple silicon).
 
-Add your key and passphrase in Preferences > Extensions > GPGmail
+### Changes from the original
 
-You can get your key into your clipboard with this command
+- **Rebuilt as a Safari Web Extension.** It uses Manifest V3 and the standard `browser.*` APIs, and it runs inside a small Mac app.
+- **Updated encryption library.** It uses openpgp.js v6 instead of v1.
+- **Works without Gmail's internal class names.** It finds messages by their PGP markers, so Gmail's redesigns shouldn't break it.
+- **Safer handling of your key and messages.**
+  - The private key is no longer printed to the browser console.
+  - You don't have to save your passphrase.
+  - Decrypted text can't inject HTML into Gmail.
+- **Tests:** decryption tests are included.
 
-    gpg --export-secret-key -a "Keyvan Fatehi" | pbcopy
+## What it does
 
-## Decrypting Emails
+Open an email in Gmail and click the blue **Decrypt** button in the bottom-right corner. GPGmail finds every `-----BEGIN PGP MESSAGE-----` block on the page and replaces it with the plaintext. The rest of the email stays as it is.
 
-Go to Gmail and you'll notice a new "Decrypt" button. Use that on any PGP message your private key can decipher.
+- **Your private key never touches Gmail's page.** It lives in the extension's background script. The page sends ciphertext in and gets plaintext back.
+- **Decrypted text is always shown as plain text, never as HTML.** A message can't run scripts inside Gmail.
+- **It doesn't rely on Gmail's internal class names.** It finds messages by their PGP markers, so Gmail redesigns shouldn't break it.
 
-## Wishlist
+It only decrypts. It can't encrypt or sign.
 
-* Force Plaintext since google decided to remove that as a default (wtf google?)
-* Mail Composer / Encryptor
-* File Attachment Encryptor
+## Build it
+
+You need [Node.js](https://nodejs.org) and the Xcode **Command Line Tools** (`xcode-select --install`). The full Xcode app isn't required.
+
+```bash
+npm install
+npm run safari
+```
+
+This bundles the extension, compiles the small Swift app that carries it, signs it ad-hoc (no Apple account needed), installs it to `~/Applications/GPGmail.app`, and registers it with Safari. The build script is [scripts/build-safari-clt.sh](scripts/build-safari-clt.sh).
+
+If you have Xcode, `npm run safari:xcode` builds the same thing the official way with Apple's converter.
+
+## Turn it on in Safari
+
+1. Safari doesn't load unsigned extensions by default. In Safari, open **Settings → Advanced** and turn on **Show features for web developers**.
+2. Open **Settings → Developer** and turn on **Allow unsigned extensions**. Safari turns this off every time it quits, so repeat this step after each restart.
+3. In **Settings → Extensions**, tick **GPGmail**, then allow it on `mail.google.com`.
+
+If GPGmail doesn't appear in the list, open `~/Applications/GPGmail.app` once, then look again.
+
+## Add your key
+
+Go to **Safari → Settings → Extensions → GPGmail → Settings** and paste your armored private key. You can copy it with:
+
+```bash
+gpg --export-secret-key -a "Your Name" | pbcopy
+```
+
+Saving the passphrase is optional. If you don't save it, GPGmail asks for it the first time you decrypt and keeps it only in memory.
+
+## Development
+
+```bash
+npm test        # decryption tests with a throwaway key
+npm run watch   # rebuild extension/dist on every change
+npm run build   # build once
+```
+
+After changing code, run `npm run safari` again to update the app, then reload the extension in Safari.
+
+| Path | What it is |
+|---|---|
+| `src/background.js` | Holds the key and decrypts (openpgp.js v6) |
+| `src/content.js` | The Decrypt button and in-page rendering on Gmail |
+| `src/options.js`, `extension/options.html` | Settings page for your key |
+| `extension/manifest.json` | Extension manifest (Manifest V3) |
+| `native/` | Swift app and extension stubs, Info.plists, entitlements |
+| `scripts/build-safari-clt.sh` | Builds and installs the app with only the Command Line Tools |
+| `scripts/make-safari-app.sh` | Alternative build with full Xcode (Apple's converter and `xcodebuild`) |

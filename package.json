@@ -1,19 +1,22 @@
 {
-  "name": "GPGmail.safariextension",
-  "version": "1.0.0",
-  "description": "",
-  "main": "webpack.config.js",
-  "dependencies": {
-    "bluebird": "^3.0.6",
-    "jquery": "^2.1.4",
-    "lodash": "^3.10.1",
-    "openpgp": "^1.3.0"
-  },
-  "devDependencies": {},
+  "name": "gpgmail-safari",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Safari Web Extension that decrypts PGP messages in Gmail",
+  "type": "module",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "build": "node scripts/build.mjs",
+    "watch": "node scripts/build.mjs --watch",
+    "test": "node --test test/",
+    "icons": "node scripts/make-icons.mjs",
+    "safari": "sh scripts/build-safari-clt.sh --install",
+    "safari:xcode": "npm run build && sh scripts/make-safari-app.sh"
   },
-  "keywords": [],
-  "author": "",
+  "dependencies": {
+    "openpgp": "^6.0.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  },
   "license": "ISC"
 }
