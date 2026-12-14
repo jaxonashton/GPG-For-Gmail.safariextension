@@ -27,6 +27,21 @@ Open an email in Gmail and click the blue **Decrypt** button in the bottom-right
 
 It only decrypts. It can't encrypt or sign.
 
+## Download
+
+Get **GPGmail-2.0.0.zip** from the [latest release](https://github.com/jaxonashton/GPG-For-Gmail.safariextension/releases/latest). It runs on Apple silicon and Intel Macs.
+
+1. Unzip it and drag **GPGmail.app** into your **Applications** folder.
+2. GPGmail isn't signed with an Apple Developer ID, so macOS blocks it the first time. Use either way to allow it:
+   - **Settings:** double-click GPGmail.app and close the warning. Then open **System Settings → Privacy & Security**, scroll down, and click **Open Anyway** next to the GPGmail message.
+   - **Terminal:** run this once, then open the app normally:
+     ```bash
+     xattr -dr com.apple.quarantine /Applications/GPGmail.app
+     ```
+3. Open GPGmail.app once so Safari finds the extension, then follow [Turn it on in Safari](#turn-it-on-in-safari).
+
+Prefer to build it yourself? See the next section.
+
 ## Build it
 
 You need [Node.js](https://nodejs.org) and the Xcode **Command Line Tools** (`xcode-select --install`). The full Xcode app isn't required.
@@ -46,7 +61,7 @@ If you have Xcode, `npm run safari:xcode` builds the same thing the official way
 2. Open **Settings → Developer** and turn on **Allow unsigned extensions**. Safari turns this off every time it quits, so repeat this step after each restart.
 3. In **Settings → Extensions**, tick **GPGmail**, then allow it on `mail.google.com`.
 
-If GPGmail doesn't appear in the list, open `~/Applications/GPGmail.app` once, then look again.
+If GPGmail doesn't appear in the list, open GPGmail.app once (from Applications if you downloaded it, or `~/Applications` if you built it), then look again.
 
 ## Add your key
 
@@ -65,6 +80,8 @@ npm test        # decryption tests with a throwaway key
 npm run watch   # rebuild extension/dist on every change
 npm run build   # build once
 ```
+
+To make a release zip (universal app, Apple silicon and Intel), run `sh scripts/build-safari-clt.sh --zip`. It writes `build/GPGmail-<version>.zip`.
 
 After changing code, run `npm run safari` again to update the app, then reload the extension in Safari.
 

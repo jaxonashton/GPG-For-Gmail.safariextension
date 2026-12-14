@@ -5,14 +5,15 @@
 #
 #   sh scripts/build-safari-clt.sh            build into build/GPGmail.app
 #   sh scripts/build-safari-clt.sh --install  also copy to ~/Applications and register it
+#   sh scripts/build-safari-clt.sh --zip      also make build/GPGmail-<version>.zip for a release
 set -e
 cd "$(dirname "$0")/.."
 
 MIN_OS=14.0
 VERSION=$(node -p "require('./extension/manifest.json').version")
 BUILD=$(date +%Y%m%d%H%M)
-ARCH=$(uname -m)
-TARGET="$ARCH-apple-macos$MIN_OS"
+# Build for both Apple silicon and Intel Macs, then merge with lipo.
+ARCHS="arm64 x86_64"
 SDK=$(xcrun --show-sdk-path)
 
 OUT=build
@@ -29,19 +30,36 @@ fill native/App-Info.plist "$APP/Contents/Info.plist"
 fill native/Extension-Info.plist "$APPEX/Contents/Info.plist"
 printf 'APPL????' > "$APP/Contents/PkgInfo"
 
+# compile <arch> <output> <swiftc args...>
+compile() {
+  arch=$1; out=$2; shift 2
+  swiftc -sdk "$SDK" -target "$arch-apple-macos$MIN_OS" -O -swift-version 5 "$@" -o "$out.$arch"
+}
+universal() {
+  out=$1
+  set --
+  for a in $ARCHS; do set -- "$@" "$out.$a"; done
+  lipo -create "$@" -output "$out"
+  rm -f "$@"
+}
+
 echo "Compiling extension..."
-swiftc -sdk "$SDK" -target "$TARGET" -O -swift-version 5 \
-  -parse-as-library -application-extension -module-name GPGmailExtension \
-  -framework Foundation -framework SafariServices \
-  -Xlinker -e -Xlinker _NSExtensionMain \
-  native/SafariWebExtensionHandler.swift \
-  -o "$APPEX/Contents/MacOS/GPGmail Extension"
+for a in $ARCHS; do
+  compile "$a" "$APPEX/Contents/MacOS/GPGmail Extension" \
+    -parse-as-library -application-extension -module-name GPGmailExtension \
+    -framework Foundation -framework SafariServices \
+    -Xlinker -e -Xlinker _NSExtensionMain \
+    native/SafariWebExtensionHandler.swift
+done
+universal "$APPEX/Contents/MacOS/GPGmail Extension"
 
 echo "Compiling app..."
-swiftc -sdk "$SDK" -target "$TARGET" -O -swift-version 5 \
-  -module-name GPGmail -framework AppKit -framework SafariServices \
-  native/main.swift \
-  -o "$APP/Contents/MacOS/GPGmail"
+for a in $ARCHS; do
+  compile "$a" "$APP/Contents/MacOS/GPGmail" \
+    -module-name GPGmail -framework AppKit -framework SafariServices \
+    native/main.swift
+done
+universal "$APP/Contents/MacOS/GPGmail"
 
 # The web extension itself: manifest, scripts, options page, icons.
 rsync -a --exclude '*.LEGAL.txt' extension/ "$APPEX/Contents/Resources/"
@@ -65,6 +83,13 @@ codesign --force --sign - --timestamp=none --entitlements native/sandbox.entitle
 codesign --verify --deep --strict "$APP"
 
 echo "Built $APP"
+
+if [ "$1" = "--zip" ]; then
+  ZIP="$OUT/GPGmail-$VERSION.zip"
+  rm -f "$ZIP"
+  ditto -c -k --keepParent "$APP" "$ZIP"
+  echo "Packaged $ZIP"
+fi
 
 if [ "$1" = "--install" ]; then
   DEST="$HOME/Applications/GPGmail.app"
