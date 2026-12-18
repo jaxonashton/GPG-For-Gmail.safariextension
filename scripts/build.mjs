@@ -6,6 +6,7 @@ const options = {
     background: 'src/background.js',
     content: 'src/content.js',
     options: 'src/options.js',
+    banner: 'src/banner.js',
   },
   outdir: 'extension/dist',
   bundle: true,

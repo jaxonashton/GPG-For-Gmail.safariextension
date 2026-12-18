@@ -3,6 +3,7 @@
 import * as openpgp from 'openpgp';
 import { api } from './browser-api.js';
 import { decryptArmored, describeKey, unlockKey } from './pgp.js';
+import { checkForUpdate } from './update.js';
 
 let unlockedKey = null; // kept in memory only, dropped when Safari unloads the worker
 
@@ -53,6 +54,11 @@ const handlers = {
   getKeyInfo: handleGetKeyInfo,
   removeKey: handleRemoveKey,
   forgetPassphrase: async () => { unlockedKey = null; return {}; },
+  checkUpdate: () => checkForUpdate({
+    store: api.storage.local,
+    fetchFn: (...args) => fetch(...args),
+    currentVersion: api.runtime.getManifest().version,
+  }),
   openOptions: async () => { await api.runtime.openOptionsPage(); return {}; },
 };
 
@@ -72,3 +78,10 @@ function codedError(code, message) {
   err.code = code;
   return err;
 }
+
+// Open a welcome page the first time the extension is installed (not on updates).
+api.runtime.onInstalled.addListener((details) => {
+  if (details.reason === 'install') {
+    api.tabs.create({ url: api.runtime.getURL('welcome.html') });
+  }
+});

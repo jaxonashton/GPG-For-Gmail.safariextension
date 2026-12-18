@@ -16,9 +16,12 @@
     button { font: 600 13px -apple-system, system-ui, sans-serif; padding: 7px 14px; margin-top: 14px; }
     #current { white-space: pre-wrap; background: rgba(127,127,127,.1); padding: 10px; border-radius: 6px; }
     .ok { color: #1e8e3e; } .error { color: #c5221f; }
+    #update { background: rgba(26,115,232,.12); padding: 10px 12px; border-radius: 6px; margin-bottom: 14px; }
+    #update a { font-weight: 600; }
   </style>
 </head>
 <body>
+  <div id="update" hidden></div>
   <h1>GPGmail</h1>
   <div id="current">Loading…</div>
   <button id="remove" type="button" hidden>Remove saved key</button>
@@ -39,5 +42,6 @@
   </form>
   <p id="status"></p>
   <script src="dist/options.js"></script>
+  <script src="dist/banner.js"></script>
 </body>
 </html>

@@ -4,6 +4,7 @@
   "description": "Decrypt PGP-encrypted messages in Gmail.",
   "version": "2.0.0",
   "permissions": ["storage"],
+  "host_permissions": ["https://api.github.com/*"],
   "background": {
     "service_worker": "dist/background.js"
   },
