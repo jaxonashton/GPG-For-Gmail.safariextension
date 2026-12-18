@@ -1,6 +1,14 @@
-# GPGmail for Safari 27+
+<p align="center">
+  <a href="https://jaxonashton.github.io/gpg-for-gmail/"><img src="https://jaxonashton.github.io/gpg-for-gmail/img/icon.png" alt="GPG for Gmail icon" width="128" height="128"></a>
+</p>
 
-Safari extension that decrypts PGP-encrypted messages in Gmail.
+<h1 align="center">GPGmail for Safari 27+</h1>
+
+<p align="center">
+  Safari extension that decrypts PGP-encrypted messages in Gmail.<br>
+  <a href="https://jaxonashton.github.io/gpg-for-gmail/">Website</a> ·
+  <a href="https://github.com/jaxonashton/GPG-For-Gmail.safariextension/releases/latest">Download</a>
+</p>
 
 > **This is an updated fork for Safari 27 and later.** It is based on [kfatehi/GPG-For-Gmail.safariextension](https://github.com/kfatehi/GPG-For-Gmail.safariextension) by Keyvan Fatehi (2015). That version used Safari's legacy `.safariextension` format, which stopped working in Safari 12. This fork rewrites it as a modern Safari Web Extension and can be built without Xcode. The original files are kept unchanged in [legacy/](legacy/).
 
