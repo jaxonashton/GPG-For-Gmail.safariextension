@@ -37,7 +37,7 @@ It only decrypts. It can't encrypt or sign.
 
 ## Download
 
-Get **GPGmail-2.0.0.zip** from the [latest release](https://github.com/jaxonashton/GPG-For-Gmail.safariextension/releases/latest). It runs on Apple silicon and Intel Macs.
+Get **GPGmail-2.0.1.zip** from the [latest release](https://github.com/jaxonashton/GPG-For-Gmail.safariextension/releases/latest). It runs on Apple silicon and Intel Macs.
 
 1. Unzip it and drag **GPGmail.app** into your **Applications** folder.
 2. GPGmail isn't signed with an Apple Developer ID, so macOS blocks it the first time. Use either way to allow it:
